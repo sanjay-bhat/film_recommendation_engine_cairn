@@ -1,0 +1,58 @@
+// What a title comes to, and a film as the page shows it. Nothing here needs a database, so the
+// site that has none (`site/`) gives the same answers, in the visitor's browser.
+
+/// A film as the page shows it, down to the back of its box.
+public record Shown(int Id, string Title, int Year, double Average, int Votes, string Director, List<string> Genres, List<string> Cast, List<string> About, bool Liked);
+
+/// A film as it stands on the shelf: what its spine says, what it is sorted by, and who is in it,
+/// so that a name finds it with nothing more asked.
+public record Spine(int Id, string Title, int Year, double Average, string Director, string Genres, List<string> Cast);
+
+/// What a title came to: the film of that name with five like it, and any other of the same
+/// name; or, where there is none of that name, the films whose names are nearest.
+public record Found(Shown? Film, List<Shown> Others, List<Shown> SameName);
+
+/// The film of this number, or else of this title, and those like it.
+public Found Look(List<Film> films, Set<int> liked, int? id, string title) {
+    let which = if (id is Some(n)) films.FindIndex(f => f.TmdbId == n) else Named(films, title);
+    return match which {
+        Some(i) => Found(
+            Some(AsShown(films[i], liked)),
+            Recommend(films, i, true, Idf(films)).Select(p => AsShown(films[p.Index], liked)),
+            AllNamed(films, films[i].Title).Where(j => j != i).Select(j => AsShown(films[j], liked))),
+        None => Found(None, Nearest(films, title, 5).Select(i => AsShown(films[i], liked)), []),
+    };
+}
+
+/// A film as the page shows it, given which are liked.
+public Shown AsShown(Film f, Set<int> liked) => Shown(
+    f.TmdbId, f.Title, f.Year, f.VoteAverage, f.VoteCount, f.Director,
+    f.Genres.Split("|").Where(g => !g.IsEmpty),
+    Cast(f),
+    f.PlotKeywords.Split("|").Where(word => !word.IsEmpty),
+    liked.Contains(f.TmdbId));
+
+public Spine AsSpine(Film f) => Spine(f.TmdbId, f.Title, f.Year, f.VoteAverage, f.Director, f.Genres, Cast(f));
+
+List<string> Cast(Film f) => [f.Actor1, f.Actor2, f.Actor3].Where(name => !name.IsEmpty);
+
+/// The films of these numbers, in this order.
+public List<Shown> KeptOf(List<Film> films, List<int> liked) {
+    let ids = liked.ToSet();
+    let kept = films.Where(f => ids.Contains(f.TmdbId)).Select(f => AsShown(f, ids));
+    return liked.SelectMany(id => kept.Where(f => f.Id == id));
+}
+
+/// What the clerk says to a sentence with no model to read it, and the films.
+public record Reply(string Said, List<Shown> Films);
+
+public Reply Unread(List<Film> films, string words, List<int> liked) {
+    let ids = liked.ToSet();
+    let made = Glean(films, words, 5);
+    let went = made.Heard.Join(", ");
+    let missed = if (made.Missed.IsEmpty) "" else $" Nothing here has {made.Missed.Join(" or ")} as well.";
+    let said = if (made.Heard.IsEmpty) $"I didn’t catch a film in that.{missed} Try a kind, a decade, somebody’s name, or “something like Alien”."
+        else if (made.Films.IsEmpty) $"I heard: {went}. No tape here is all of that."
+        else $"I heard: {went}.{missed} {if (made.Films.Count == 1) "This is the one." else "These fit, best first."}";
+    return Reply(said, made.Films.Select(f => AsShown(f, ids)));
+}

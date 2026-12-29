@@ -1,0 +1,38 @@
+// The films, read from the file `tools/export.rs` writes: what the Rust version of the
+// recommender reads from TMDb's CSV files, one film to a line, its fields between tabs.
+
+/// One film, with the fields the recommender reads.
+public record Film(
+    int TmdbId,
+    string Title,
+    string Genres,
+    string PlotKeywords,
+    string Director,
+    string Actor1,
+    string Actor2,
+    string Actor3,
+    int Year,
+    double VoteAverage,
+    int VoteCount);
+
+/// Every film in the text of the file, in its order. A line that isn't a film is left out.
+public List<Film> Read(string text) {
+    var films: List<Film> = [];
+    foreach (line in text.Split("\n")) {
+        if (line.Split("\t") is [id, title, genres, words, director, first, second, third, year, average, votes]) {
+            films.Add(Film(
+                int.Parse(id) ?? 0,
+                title,
+                genres,
+                words,
+                director,
+                first,
+                second,
+                third,
+                int.Parse(year) ?? 0,
+                double.Parse(average) ?? 0.0,
+                int.Parse(votes) ?? 0));
+        }
+    }
+    return films;
+}

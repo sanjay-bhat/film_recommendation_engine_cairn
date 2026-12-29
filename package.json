@@ -1,0 +1,12 @@
+{
+  "name": "film-recommendation-engine-cairn",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.20" },
+  "scripts": {
+    "start": "cairn run",
+    "test": "cairn check && cairn test && cairn eval",
+    "site": "node site/build.mjs && node site/test.mjs"
+  },
+  "devDependencies": { "cairn-lang": "0.1.8" }
+}

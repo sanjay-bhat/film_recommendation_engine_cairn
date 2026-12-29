@@ -1,0 +1,248 @@
+// What can be made of a sentence with no model to read it. It isn't understood: words that are
+// known are picked out of it, and the films that fit them come back, with the words, so that
+// whoever asked can see what was heard and what wasn't. The site has only this (`site/`); where
+// there is a model, `finder.crn` answers.
+
+/// What was made of a sentence: what was heard in it, which of that no film here has together
+/// with the rest, and the films that fit.
+public record Gleaned(List<string> Heard, List<string> Missed, List<Film> Films);
+
+/// The kinds of film, by the words that say so. A kind is named as the films' list names it.
+Map<string, List<string>> Kinds() => [
+    "Horror": ["horror", "scary", "scare", "scared", "frightening", "terrifying", "creepy", "spooky", "haunted"],
+    "Comedy": ["comedy", "comedies", "funny", "hilarious", "laugh", "laughs", "silly", "witty"],
+    "Romance": ["romance", "romantic", "romcom", "love story", "love stories"],
+    "Science Fiction": ["sci-fi", "scifi", "science fiction", "futuristic"],
+    "Animation": ["animation", "animated", "cartoon", "cartoons"],
+    "Western": ["western", "westerns", "cowboy", "cowboys"],
+    "War": ["war", "wartime"],
+    "Music": ["musical", "musicals", "music"],
+    "Family": ["family", "kids", "children", "child-friendly"],
+    "Crime": ["crime", "gangster", "gangsters", "mafia", "heist"],
+    "Mystery": ["mystery", "mysteries", "whodunit", "detective"],
+    "Thriller": ["thriller", "thrillers", "tense", "suspense", "suspenseful", "gripping"],
+    "Fantasy": ["fantasy", "magical", "magic"],
+    "Adventure": ["adventure", "adventures", "swashbuckling"],
+    "Action": ["action", "explosions"],
+    "Drama": ["drama", "dramas", "sad", "moving"],
+    "Documentary": ["documentary", "documentaries"],
+    "History": ["history", "historical"],
+];
+
+/// The decades, by their names.
+Map<string, int> Decades() => [
+    "twenties": 1920, "thirties": 1930, "forties": 1940, "fifties": 1950,
+    "sixties": 1960, "seventies": 1970, "eighties": 1980, "nineties": 1990,
+];
+
+/// Words of a sentence that say nothing of a film.
+Set<string> Idle() => [
+    "about", "after", "all", "and", "any", "anything", "are", "bad", "before", "best", "but", "can", "cinema", "could", "day", "evening", "every",
+    "feel", "film", "films", "find", "for", "from", "fun", "get", "gets", "give", "good", "great", "had", "has", "have", "help", "her", "him", "his", "how", "into",
+    "just", "less", "later", "like", "liked", "little", "long", "look", "looking", "love", "loved", "made", "make", "man", "maybe", "mood", "more", "most", "movie", "movies", "much",
+    "must", "need", "new", "newer", "next", "nice", "night", "not", "nothing", "old", "older", "one", "ones", "only", "out", "part", "people", "please",
+    "quite", "really", "recommend", "see", "seen", "set", "she", "show", "since", "some", "someone", "something", "sort", "story", "stories",
+    "suggest", "than", "that", "the", "their", "them", "then", "there", "they", "thing", "this", "time", "tonight", "too", "two", "very", "want",
+    "was", "watch", "way", "were", "what", "when", "where", "which", "who", "will", "with", "without", "woman", "would", "year", "years", "you", "your",
+].ToSet();
+
+/// `text` in small letters, its words with one space between, and one at each end. A hyphen and
+/// an apostrophe stay, since words have them.
+string Spaced(string text) {
+    let kept = text.ToLower().Runes().Select(c => if (c >= "a" && c <= "z" || c >= "0" && c <= "9" || c == "-" || c == "'" || c.CodeAt(0) > 127) c else " ").Join("");
+    return $" {kept.Split(" ").Where(w => w != "").Join(" ")} ";
+}
+
+/// The film whose title is said after "like", the longest there is: "something like Alien
+/// Nation" isn't like *Alien*. Of two of one title, the one that more people voted on.
+int? Said(List<Film> films, string text) {
+    let after = match text.IndexOf(" like ") {
+        Some(at) => text[at + 5..],
+        None => return None,
+    };
+    var said: List<(int, int, int)> = [];
+    foreach ((i, f) in films.Indexed()) {
+        let title = Spaced(f.Title);
+        if (title.Trim() != "" && after.StartsWith(title)) said.Add((-title.Length, -f.VoteCount, i));
+    }
+    said.Sort();
+    return said.Get(0).Map(x => { let (_, _, i) = x; return i; });
+}
+
+/// The film whose title is in the sentence, spelled with its capitals: "Who directed Fargo?". One
+/// word that begins the sentence has a capital anyway, and "a boxer from Philadelphia" is from
+/// the place.
+int? Titled(List<Film> films, string words) {
+    let text = $" {words.Runes().Select(c => if (".,;:!?\"“”()".Contains(c)) " " else c).Join("").Trim()} ";
+    var said: List<(int, int, int)> = [];
+    foreach ((i, f) in films.Indexed()) {
+        if (f.Title.Length < 4 || f.Title[..1] == f.Title[..1].ToLower()) continue;
+        if (text.IndexOf($" {f.Title} ") is Some(at) && (f.Title.Contains(" ") || at > 0 && !text[..at].EndsWith(" from"))) said.Add((-f.Title.Length, -f.VoteCount, i));
+    }
+    said.Sort();
+    return said.Get(0).Map(x => { let (_, _, i) = x; return i; });
+}
+
+/// How many films here everybody made or is in, by name.
+Map<string, int> Known(List<Film> films) {
+    var count: Map<string, int> = [:];
+    foreach (f in films) {
+        foreach (name in [f.Director, f.Actor1, f.Actor2, f.Actor3]) {
+            if (name.Contains(" ")) count[name] = (count.Get(name) ?? 0) + 1;
+        }
+    }
+    return count;
+}
+
+/// Whoever is in the sentence by a surname alone: with a capital, after "by", or before "films".
+/// Of two of one surname, the one with more films here; and with one film alone, nobody, since
+/// "Who directed Fargo?" isn't about James Fargo.
+List<string> Surnamed(Map<string, int> known, string words) {
+    let said = Spaced(words).Trim().Split(" ");
+    let capitals = words.Split(" ").Select(w => w != "" && w[..1] != w[..1].ToLower());
+    let idle = Idle();
+    var found: List<string> = [];
+    foreach ((i, word) in said.Indexed()) {
+        if (word.Length < 4 || idle.Contains(word)) continue;
+        let before = if (i > 0) said[i - 1] else "";
+        let after = said.Get(i + 1) ?? "";
+        let capital = i > 0 && said.Count == capitals.Count && capitals[i];
+        if (!capital && before != "by" && !(i == 0 && ["film", "films", "movie", "movies"].Contains(after))) continue;
+        var best = ("", 1);
+        foreach ((name, many) in known) {
+            let (_, most) = best;
+            if (many > most && Spaced(name).EndsWith($" {word} ")) best = (name, many);
+        }
+        let (name, _) = best;
+        if (name != "") found.Add(name);
+    }
+    return found;
+}
+
+/// The year that `word` is, or the first of the decade it is: 1994, 1990s, 90s and '90s.
+(int, bool)? Year(string word) {
+    let bare = word.Replace("'", "");
+    let decade = bare.EndsWith("s");
+    let digits = if (decade) bare[..bare.Length - 1] else bare;
+    if (int.Parse(digits) is Some(n)) {
+        // "The 80s" are the 1980s. Nobody means the 1910s by "the 10s".
+        let year = if (decade && n >= 20 && n < 100) 1900 + n else n;
+        if (year >= 1900 && year < 2030) return Some((year, decade));
+    }
+    return None;
+}
+
+/// The years that are meant: a decade by its name or its number, a year, or what is before or
+/// after one.
+(int?, int?) Years(string text) {
+    foreach ((name, first) in Decades()) {
+        if (text.Contains($" {name} ")) return (Some(first), Some(first + 9));
+    }
+    let words = text.Trim().Split(" ");
+    foreach ((i, word) in words.Indexed()) {
+        if (Year(word) is Some((year, decade))) {
+            let last = if (decade) year + 9 else year;
+            let before = if (i > 0) words[i - 1] else "";
+            let after = words[Math.Min(i + 1, words.Count)..].Join(" ");
+            let no = i > 1 && ["nothing", "not", "none"].Contains(words[i - 2]);
+            if (before == "before") return if (no) (Some(year), None) else (None, Some(year - 1));
+            if (before == "after") return if (no) (None, Some(last)) else (Some(last + 1), None);
+            if (before == "until" || after.StartsWith("or earlier") || after.StartsWith("or older")) return (None, Some(last));
+            if (before == "since" || after.StartsWith("or later") || after.StartsWith("or newer") || after.StartsWith("onwards")) return (Some(year), None);
+            return (Some(year), Some(last));
+        }
+    }
+    return (None, None);
+}
+
+/// Whether a film's plot, spaced as below, has a word, or it with an "s" or without.
+bool Has(string plot, string word) {
+    if (plot.Contains($" {word} ") || plot.Contains($" {word}s ")) return true;
+    if (word.Length < 4 || !word.EndsWith("s")) return false;
+    return plot.Contains($" {word[..word.Length - 1]} ") || word.EndsWith("ies") && plot.Contains($" {word[..word.Length - 3]}y ");
+}
+
+/// What can be made of `words`: up to `n` films, the best first, and what was heard to find them.
+/// All that was heard has to fit but the words of a plot, of which the films with the rarest come
+/// first. Where nothing has any of those with the rest, they are left out, and are in `Missed`.
+/// `Films` is empty where nothing was heard, or where nothing is all the rest of it.
+public Gleaned Glean(List<Film> films, string words, int n) {
+    let text = Spaced(words);
+    var heard: List<string> = [];
+    var rest = text;
+
+    let like = Said(films, text);
+    if (like is Some(i)) {
+        heard.Add($"like {films[i].Title}");
+        rest = rest.Replace(Spaced(films[i].Title), " ");
+    }
+    let known = Known(films);
+    let whole = known.Keys.Where(name => rest.Contains(Spaced(name)));
+    if (like is None && whole.IsEmpty && Titled(films, words) is Some(i)) return Gleaned([films[i].Title], [], [films[i]]);
+    let people = if (whole.IsEmpty) Surnamed(known, words) else whole;
+    foreach (name in people) {
+        heard.Add(name);
+        rest = rest.Replace(Spaced(name), " ").Replace($" {Spaced(name).Trim().Split(" ").Last() ?? ""} ", " ");
+    }
+
+    var kinds: List<string> = [];
+    foreach ((kind, called) in Kinds()) {
+        let said = called.Where(word => rest.Contains($" {word} "));
+        if (said.IsEmpty) continue;
+        kinds.Add(kind);
+        heard.Add(kind.ToLower());
+        foreach (word in said) rest = rest.Replace($" {word} ", " ");
+    }
+
+    var (from, to) = Years(rest);
+    // Older and newer are than the film they named.
+    if (like is Some(i) && from is None && to is None && films[i].Year > 0) {
+        if (rest.Contains(" older ")) to = Some(films[i].Year - 1);
+        if (rest.Contains(" newer ")) from = Some(films[i].Year + 1);
+    }
+    match (from, to) {
+        (Some(a), Some(b)) => heard.Add(if (a == b) $"{a}" else $"the {a}s"),
+        (Some(a), None) => heard.Add($"{a} or later"),
+        (None, Some(b)) => heard.Add($"{b} or earlier"),
+        (None, None) => { }
+    }
+
+    // What is left is looked for in the plots. The rarer a word is in them, the more it says.
+    let idle = Idle();
+    let decades = Decades();
+    let plots = films.Select(f => $" {f.PlotKeywords.ToLower().Replace("|", " ").Replace("-", " ")} ");
+    var about: List<(string, double)> = [];
+    foreach (word in rest.Trim().Split(" ").ToSet()) {
+        if (word.Length < 3 || idle.Contains(word) || decades.ContainsKey(word) || Year(word) is Some(_)) continue;
+        let many = plots.CountWhere(p => Has(p, word));
+        if (many > 0) about.Add((word, Math.Log(double(films.Count) / double(many))));
+    }
+    if (heard.IsEmpty && about.IsEmpty) return Gleaned([], [], []);
+
+    let fits = (Film f) => Within(f, from, to)
+        && kinds.All(k => $"|{f.Genres}|".Contains($"|{k}|"))
+        && people.All(p => [f.Director, f.Actor1, f.Actor2, f.Actor3].Contains(p));
+    var plot: Map<int, double> = [:];
+    foreach ((i, f) in films.Indexed()) {
+        let worth = about.Where(w => { let (word, _) = w; return Has(plots[i], word); }).Select(w => { let (_, rare) = w; return rare; }).Sum();
+        if (worth > 0.0 && fits(f)) plot[f.TmdbId] = worth;
+    }
+    let said = about.Select(w => { let (word, _) = w; return $"“{word}”"; });
+    let missed = if (plot.IsEmpty) said else [];
+    if (!plot.IsEmpty) {
+        foreach (word in said) heard.Add(word);
+    }
+    let left = (Film f) => fits(f) && (plot.IsEmpty || plot.ContainsKey(f.TmdbId));
+    if (like is Some(i)) return Gleaned(heard, missed, Alike(films, i, n, left));
+    if (heard.IsEmpty) return Gleaned([], missed, []);
+
+    var found: List<(Film, double)> = [];
+    foreach (f in films) {
+        if (!left(f)) continue;
+        // As in `Alike`: as if 200 more people had given it a middling 6.
+        let votes = double(f.VoteCount);
+        found.Add((f, (plot.Get(f.TmdbId) ?? 0.0) * 10.0 + (f.VoteAverage * votes + 6.0 * 200.0) / (votes + 200.0)));
+    }
+    found.SortBy(x => { let (_, score) = x; return -score; });
+    return Gleaned(heard, missed, found[..Math.Min(n, found.Count)].Select(x => { let (f, _) = x; return f; }));
+}

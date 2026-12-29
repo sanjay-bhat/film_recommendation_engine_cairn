@@ -1,0 +1,71 @@
+/// What the clerk makes of a sentence with no model: what was heard, and the films.
+async Gleaned Heard(string words) uses Fs.Read => Glean((await Load("data/films.tsv")).Unwrap(), words, 5);
+
+async List<string> Named5(string words) uses Fs.Read => (await Heard(words)).Films.Select(f => f.Title);
+
+test "a kind, a person and a decade all have to fit" {
+    let g = await Heard("something funny with Tom Hanks from the nineties");
+    Assert.Equal(g.Heard, ["Tom Hanks", "comedy", "the 1990s"]);
+    Assert.True(g.Films.All(f => f.Genres.Contains("Comedy") && f.Year >= 1990 && f.Year <= 1999));
+}
+
+test "a film they want more like, and older or newer than it" {
+    let g = await Heard("something like Inception, but older");
+    Assert.Equal(g.Heard, ["like Inception", "2009 or earlier"]);
+    Assert.True(g.Films.Count == 5 && g.Films.All(f => f.Year < 2010 && f.Title != "Inception"));
+    Assert.Equal((await Heard("a film like Alien but newer")).Heard, ["like Alien", "1980 or later"]);
+}
+
+test "a title spelled with its capitals is that film" {
+    Assert.Equal(await Named5("Who is in Casablanca?"), ["Casablanca"]);
+    Assert.Equal(await Named5("Who directed Fargo?"), []);
+    Assert.Equal(await Named5("Who directed Jurassic Park?"), ["Jurassic Park"]);
+    Assert.Equal((await Named5("a boxer from Philadelphia gets his shot at the champion"))[0], "Rocky");
+}
+
+test "a surname will do" {
+    Assert.Equal((await Heard("an old Hitchcock")).Heard, ["Alfred Hitchcock"]);
+    Assert.Equal((await Heard("something by nolan")).Heard, ["Christopher Nolan"]);
+    Assert.Equal((await Heard("Spielberg films from the 80s")).Heard, ["Steven Spielberg", "the 1980s"]);
+}
+
+test "years, however they are said" {
+    foreach ((said, heard) in [
+        ("a western from the 60s", "the 1960s"), ("a western from the '60s", "the 1960s"), ("a western from 1969", "1969"),
+        ("a western before 1970", "1969 or earlier"), ("a western after 1969", "1970 or later"), ("a western since 1970", "1970 or later"),
+        ("a western, 1970 or later", "1970 or later"), ("a western, but nothing after 1999", "1999 or earlier"),
+    ]) Assert.Equal((await Heard(said)).Heard, ["western", heard]);
+}
+
+test "a word of the plot, the rarest first, and in the plural" {
+    Assert.Equal((await Named5("that one with the man who can't make new memories and tattoos himself"))[0], "Memento");
+    Assert.Equal((await Heard("zombies but make it funny")).Heard, ["comedy", "“zombies”"]);
+}
+
+test "what no film has with the rest is left out, and said" {
+    let g = await Heard("a scary film from the eighties with robots");
+    Assert.Equal(g.Heard, ["horror", "the 1980s"]);
+    Assert.Equal(g.Missed, ["“robots”"]);
+    Assert.Equal(g.Films.Count, 5);
+}
+
+test "where nothing was heard there is no film" {
+    foreach (words in ["I had a bad day", "", "   ", "?!", "Which films have I liked?", "日本"]) {
+        let g = await Heard(words);
+        Assert.Equal(g.Heard, []);
+        Assert.Equal(g.Films.Count, 0);
+    }
+}
+
+test "what the clerk says of it" {
+    let films = (await Load("data/films.tsv")).Unwrap();
+    Assert.Equal(Unread(films, "a scary film from the eighties with robots", []).Said, "I heard: horror, the 1980s. Nothing here has “robots” as well. These fit, best first.");
+    Assert.Equal(Unread(films, "What year is Blade Runner from?", [78]), Reply("I heard: Blade Runner. This is the one.", KeptOf(films, [78])));
+    Assert.Equal(Unread(films, "a western with Tom Hanks from the 1930s", []).Said, "I heard: Tom Hanks, western, the 1930s. No tape here is all of that.");
+    Assert.Equal(Unread(films, "I had a bad day", []).Said, "I didn’t catch a film in that. Try a kind, a decade, somebody’s name, or “something like Alien”.");
+}
+
+test "the films kept are in the order they were kept, and one that isn't here is left out" {
+    let films = (await Load("data/films.tsv")).Unwrap();
+    Assert.Equal(KeptOf(films, [77, -5, 27205]).Select(f => f.Title), ["Memento", "Inception"]);
+}
