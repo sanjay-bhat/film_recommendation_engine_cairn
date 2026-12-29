@@ -24,7 +24,7 @@
 
 Every recommendation page on earth is a grid of rectangles that thinks it knows you. This one is a place. You stand in the middle of a video shop somebody bent into a circle, the wall goes all the way round, and every tape on it can be picked up, turned over, kept, or thrown.
 
-It is the [Rust film recommender](https://github.com/sanjay-bhat/film_recommendation_engine) written again in [Cairn](https://cairnlang.ing), a language with C#-style syntax and Rust-style types that compiles to WebAssembly. Then things got out of hand.
+It is the Rust film recommender written again in [Cairn](https://cairnlang.ing), a language with C#-style syntax and Rust-style types that compiles to WebAssembly. Then things got out of hand.
 
 ## Have a look round
 
@@ -125,7 +125,7 @@ The clerk's agent is marked too, on [forty questions](evals/questions.csv), by t
 
 | File | What it does |
 |---|---|
-| `src/catalog.crn`, `src/similar.crn`, `src/recommend.crn`, `src/titles.crn` | Films, and how they are compared: the [Rust version](https://github.com/sanjay-bhat/film_recommendation_engine)'s way (`Recommend`), and the shop's own (`Alike` for the agent, and `LikeIt`, which puts films of a kind first) |
+| `src/catalog.crn`, `src/similar.crn`, `src/recommend.crn`, `src/titles.crn` | Films, and how they are compared: the Rust version's way (`Recommend`), and the shop's own (`Alike` for the agent, and `LikeIt`, which puts films of a kind first) |
 | `src/found.crn`, `src/glean.crn` | What a title comes to, and what can be made of a sentence with no model |
 | `src/search.crn` | Finding films by genre, by person or by what they are about |
 | `src/store.crn`, `db/` | The database |
