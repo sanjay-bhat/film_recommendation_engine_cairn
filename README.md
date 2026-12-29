@@ -1,25 +1,89 @@
-# Film recommendation engine, in Cairn
+<p align="center">
+  <a href="https://sanjay-bhat.github.io/film_recommendation_engine_cairn/"><img src="docs/shop.webp" width="100%" alt="A round video shop. It spins, its 4,803 tapes fly to new shelves, The Matrix comes off the wall with five films like it, and then somebody presses the red button."></a>
+</p>
 
-A video shop that somebody turned into a zoetrope, with 4,803 films on its wall. Take a tape down and get five films like it.
+<h1 align="center">Round the Clock Video</h1>
 
-**[Walk in](https://sanjay-bhat.github.io/film_recommendation_engine_cairn/)**, or take [the quiet version](https://sanjay-bhat.github.io/film_recommendation_engine_cairn/quiet.html), which is a box to type in.
+<p align="center">
+  <b>A round room, 4,803 films, a television that works the counter, and one button you were asked not to press.</b><br>
+  Take down a film you loved. Leave with five more.
+</p>
 
-It is the [Rust film recommender](https://github.com/sanjay-bhat/film_recommendation_engine) written again in [Cairn](https://cairnlang.ing), a language with C#-style syntax and Rust-style types that compiles to WebAssembly. It gives the Rust version's answers, and a test holds it to hundreds of them.
+<p align="center">
+  <a href="https://sanjay-bhat.github.io/film_recommendation_engine_cairn/"><img src="https://img.shields.io/badge/WALK_IN-the_shop_is_open-cc3a24?style=for-the-badge&labelColor=ffc72c" alt="Walk in: the shop is open"></a>
+  <a href="https://sanjay-bhat.github.io/film_recommendation_engine_cairn/quiet.html"><img src="https://img.shields.io/badge/TOO_LOUD%3F-the_quiet_version-123f46?style=for-the-badge" alt="Too loud? The quiet version"></a>
+</p>
 
-## The site and the whole shop
+<p align="center">
+  <a href="https://github.com/sanjay-bhat/film_recommendation_engine_cairn/actions/workflows/site.yml"><img src="https://github.com/sanjay-bhat/film_recommendation_engine_cairn/actions/workflows/site.yml/badge.svg" alt="Tests and site"></a>
+  <a href="https://cairnlang.ing"><img src="https://img.shields.io/badge/written_in-Cairn_0.1.8-ffc72c" alt="Written in Cairn 0.1.8"></a>
+  <img src="https://img.shields.io/badge/the_whole_program-68_KB_of_Wasm-123f46" alt="The whole program: 68 KB of WebAssembly">
+  <img src="https://img.shields.io/badge/JavaScript_libraries-0-123f46" alt="JavaScript libraries: 0">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-6b5a45" alt="Licence: MIT"></a>
+</p>
 
-The site is files and nothing else. The recommender is compiled to 68 KB of WebAssembly and runs in your browser, so nothing you type leaves it. What a page can't keep is a key to a model, so the clerk there can't read a sentence: they pick out the words they know (a kind, a decade, a name, a film to be like), and say which those were.
+Every recommendation page on earth is a grid of rectangles that thinks it knows you. This one is a place. You stand in the middle of a video shop somebody bent into a circle, the wall goes all the way round, and every tape on it can be picked up, turned over, kept, or thrown.
 
-Run the shop yourself and an agent answers.
+It is the [Rust film recommender](https://github.com/sanjay-bhat/film_recommendation_engine) written again in [Cairn](https://cairnlang.ing), a language with C#-style syntax and Rust-style types that compiles to WebAssembly. Then things got out of hand.
+
+## Have a look round
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/tape.webp" alt="The Matrix in your hand: an orange box with a starburst, and a card with who made it"></td>
+    <td width="50%"><img src="docs/colours.webp" alt="The whole wall shelved by the colour of the box, from red through orange to white"></td>
+  </tr>
+  <tr>
+    <td><b>Pick one up.</b> Nobody has given us the posters, so every box is drawn from what is known of its film: horror gets claws and a moon, a western gets a mesa. The back has the small print. The barcode is real.</td>
+    <td><b>Reorganise the entire shop on a whim.</b> By kind, year, rating, director, or the colour of the box, for those who shelve books that way and have stopped apologising. All 4,803 tapes get up and move.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/clerk.webp" alt="The clerk's slip for a scary film from the eighties: The Shining, Aliens, The Thing, Evil Dead II, The Evil Dead"></td>
+    <td><img src="docs/avalanche.webp" alt="Thousands of tapes in the air at once, and the clerk's face in shock"></td>
+  </tr>
+  <tr>
+    <td><b>Ask the clerk.</b> The clerk is a television. They take a title, a name or a mood, print a slip, and pull the tapes off the wall while you read it. Leave them alone too long and they nod off.</td>
+    <td><b>Do not press the red button.</b> It says "Don't". It is not a complicated sign. It also keeps count of the days since you last did.</td>
+  </tr>
+</table>
+
+There is a dial that winds the shop back to 1916, a light switch, sounds made from scratch (off until you ask), and a pile by the counter that is still there tomorrow. Drag to spin, scroll to step nearer.
+
+<details>
+<summary>No mouse? No patience for things that fly?</summary>
+
+The arrows turn you, `+` and `-` step nearer and back, Enter takes the tape in front of you, Escape puts it back. If your system is set to reduce motion, the shop keeps still: one press is one step, and what falls is simply on the floor. And [the quiet version](https://sanjay-bhat.github.io/film_recommendation_engine_cairn/quiet.html) is a box to type in and a list of films, which is all this ever needed to be.
+</details>
+
+## One program, two front doors
+
+<p align="center"><img src="docs/how.svg" width="100%" alt="On the site, the page asks the program inside your browser, which reads a file of films. On your machine, the page asks cairn run, which keeps films in SQLite and hands sentences to an agent that asks Claude and can only read."></p>
+
+A web page can't keep a secret, and a key to a model is a secret. So on the site the clerk has no model behind the glass: they catch the words they know (a kind, a decade, a name, a film to be like) and tell you which ones they caught. Run the shop yourself and the clerk goes to college:
+
+<p align="center"><img src="docs/agent.webp" width="88%" alt="Asked for that one with the man who can't make new memories and tattoos himself, the clerk answers Memento, with Eternal Sunshine of the Spotless Mind and The I Inside"></p>
 
 | | On the site | On your machine |
 |---|---|---|
-| The room, the tapes, the red button | yes | yes |
+| The room, the tapes, the red button | yes | regrettably, yes |
 | A title, a name, five films like it | yes | yes |
-| "Something like Inception, but older" | by the words in it | an agent reads it, looks among the films, and answers as it writes |
+| "that one with the man who tattoos himself" | the clerk squints | an agent looks through the films and answers as it writes |
 | The tapes you keep | in your browser | in a database |
 
-## Start it
+### The agent can't touch anything
+
+It has four tools, and this is one of them, whole:
+
+```csharp
+/// The films this person has said they like, the newest first.
+[Tool]
+async Result<List<Seen>, DbError> LikedFilms(Db db, Person me) uses Db.Read
+    => (await Liked(db, me)).Map(films => films.Select(AsSeen));
+```
+
+`uses Db.Read` isn't a comment or a polite request in a prompt. Try to save something in there and it doesn't compile. `me` isn't the model's to fill in either: the program hands it over, so no amount of sweet talk gets it somebody else's list. [`tests/asked.crn`](tests/asked.crn) puts a model that has been taken over in the clerk's chair and checks.
+
+## Open your own branch
 
 You need Node.js 24.20 or newer, and a key for Anthropic's API in `ANTHROPIC_API_KEY`. In this folder:
 
@@ -35,28 +99,25 @@ npx cairn db migrate --apply
 npx cairn run
 ```
 
-The page is at <http://127.0.0.1:8080>, on your machine and nowhere else. The first start puts the films in the database.
-
-## The shop
-
-The page is a video shop that somebody turned into a zoetrope: a round room, all 4,803 films on its wall as tapes, and you in the middle.
-
-- **Drag to spin it,** scroll to step nearer, click a tape to take it off the shelf. Turn it over, keep it, put it back, or throw it.
-- **Shelve it another way** (year, rating, director, the colour of the box) and every tape flies to its new place. The dial takes the shop back to 1916, and a tape you look for comes back whatever it says.
-- **The clerk is a television.** A title, or the name of whoever made a film or is in it, finds its tape and is free. A sentence goes to the agent, and its answer is printed on a slip while the tapes it names come off the wall. Take a tape down meanwhile, and the answer goes on.
-- **What you keep** is in a pile by the counter, and is there tomorrow.
-- **There is a red button** that says "Don't".
-
-With the keyboard: the arrows turn you, `+` and `-` step nearer and back, Enter takes the tape in front of you, Escape puts it back. A system set to reduce motion gets a shop that keeps still: a press of an arrow is one step, and what falls is on the floor at once. Sound is off until you turn it on.
-
-Nobody has given us the posters, so each box is drawn from what is known of its film. It is all WebGL and Web Audio written here, with no library, and nothing on the page comes from anywhere else. **<http://127.0.0.1:8080/quiet>** is the same program with a plain page: a box to type in, and films in a list.
+The shop is at <http://127.0.0.1:8080>, on your machine and nowhere else. The first start puts the films in the database.
 
 - **Titles ask no model and cost nothing.** `cairn run` still wants the variable set, since the program could ask one: any text will do if you only use titles.
-- **A sentence costs a small part of a cent,** and the page says what each one did. `cairn.toml` has the price it goes by, and the most the page may ask in all.
-- **`npx cairn run -- Heat "Toy Story"`** answers here, with no page.
+- **A sentence costs a small part of a cent,** and the slip says what each one did. `cairn.toml` has the price it goes by, and the most the page may ask in all.
+- **`npx cairn run -- Heat "Toy Story"`** answers in the terminal, for people who don't care for shops.
 - **`npx cairn run --trace trace.jsonl`** writes a line for each thing the agent did: what it called, how long it took, what it cost. No question and no answer is in it.
 
-## What is where
+## About those recommendations
+
+Some are lovely. *The Matrix* gets you *Blade Runner* and *Akira*. And if you liked *How to Train Your Dragon 2*, the machine would like you to consider *Straight Outta Compton*.
+
+That is the Rust version's opinion, not a mistake in the copying. [`tests/answers.crn`](tests/answers.crn) holds this one to about 600 of the Rust version's answers, that one included. The agent has a matcher of its own, which goes by what two films share and how rare that is.
+
+The clerk's agent is marked too, on [forty questions](evals/questions.csv), by the database and not by another model: every film an answer names is looked up, and has to be what was asked for. It can't judge what an answer says of a film in passing: that *Toy Story* is a western still gets by.
+
+## Behind the counter
+
+<details>
+<summary><b>What is where</b></summary>
 
 | File | What it does |
 |---|---|
@@ -72,37 +133,40 @@ Nobody has given us the posters, so each box is drawn from what is known of its 
 | `page/quiet.html`, `page/quiet.css`, `page/quiet.js` | The plain page |
 | `site/build.mjs`, `site/talk.js`, `site/test.mjs` | The site: the same page, with the program in it instead of behind it |
 | `evals/questions.csv`, `tests/questions.crn` | Forty questions, and what makes an answer to each a good one |
+</details>
 
-## Test it
+<details>
+<summary><b>Test it</b></summary>
 
 ```bash
 npx cairn test
 ```
 
-`tests/answers.crn` holds hundreds of answers to the Rust version's, and `tests/asked.crn` has the agent's model taken over, to see that it can neither change what you like nor read what somebody else does.
-
-The forty questions are scored by the database, not by another model: every film an answer names is looked up, and has to be what was asked for. The scoring has tests of its own, with false answers that once passed. It can't judge what an answer says of a film in passing: that *Toy Story* is a western still gets by. Change the agent's instructions and ask them again:
+The scoring of the forty questions has tests of its own, with false answers that once passed. Change the agent's instructions and ask them again:
 
 ```bash
 npx cairn eval --live --most 0.10
 ```
 
 That asks a real model, about a hundred times, for two or three cents, and stops at ten. The answers go into `recordings/`, and `cairn eval` alone scores those again for nothing, which is what CI does.
+</details>
 
-## Build the site
+<details>
+<summary><b>Build the site</b></summary>
 
 ```bash
 npm run site
 ```
 
 That puts it in `dist/`, for any host of files. A push to `main` tests everything, builds it again and publishes it.
+</details>
 
-## The films
+## The films, and whose they are
 
 `data/films.tsv` was made by `tools/export.rs` from the two CSV files of the Rust version, a set that ends in 2016. Some films you would expect aren't in it. *Heat* (1995) is one, and the agent says so.
 
 They come from [TMDB](https://www.themoviedb.org) by way of its Kaggle export, "TMDB 5000 Movie Dataset". This product uses TMDB's data and is not endorsed or certified by TMDB.
 
-## Licence
+The code is [MIT](LICENSE), as the Rust version's is. The films' details are TMDB's.
 
-The code is MIT, as the Rust version's is. The films' details are TMDB's.
+<p align="center"><img src="docs/floor.webp" width="70%" alt="Every tape in the shop in a heap on the floor"><br><i>You pressed it, didn't you.</i></p>

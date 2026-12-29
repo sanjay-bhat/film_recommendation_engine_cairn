@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" aria-label="One program with two front doors. On the site, the page asks the program inside your browser, which reads a file of films. On your machine, the page asks cairn run, which keeps films in SQLite and hands sentences to an agent that asks Claude and can only read.">
+  <defs>
+    <marker id="to" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f4e9d3"/></marker>
+  </defs>
+  <rect width="960" height="470" rx="14" fill="#15110f"/>
+  <g fill="none" stroke="#c9b27c" stroke-width="3" opacity=".22">
+    <path d="M0 60 Q480 120 960 60"/><path d="M0 130 Q480 176 960 130"/><path d="M0 200 Q480 232 960 200"/><path d="M0 270 Q480 288 960 270"/><path d="M0 340 Q480 344 960 340"/><path d="M0 410 Q480 400 960 410"/>
+  </g>
+
+  <g font-family="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif" text-anchor="middle">
+    <g transform="rotate(-1.5 200 52)"><rect x="52" y="26" width="296" height="50" fill="#ffc72c"/><text x="200" y="61" font-size="28" fill="#8f1d12">On the site</text></g>
+    <g transform="rotate(1.5 682 52)"><rect x="534" y="26" width="296" height="50" fill="#cc3a24"/><text x="682" y="61" font-size="28" fill="#fff3da">On your machine</text></g>
+  </g>
+
+  <g stroke="#f4e9d3" stroke-width="2.5" fill="none" marker-start="url(#to)" marker-end="url(#to)">
+    <path d="M200 174 V206"/><path d="M200 282 V314"/>
+    <path d="M556 174 V206"/><path d="M556 282 V314"/>
+    <path d="M676 244 H730"/><path d="M822 282 V314"/>
+  </g>
+
+  <g font-family="Futura, 'Century Gothic', 'Trebuchet MS', Verdana, sans-serif" text-anchor="middle">
+    <g fill="#123f46" stroke="#1f6a73" stroke-width="2">
+      <rect x="82" y="104" width="236" height="68" rx="8"/><rect x="438" y="104" width="236" height="68" rx="8"/>
+    </g>
+    <g fill="#fff3da" stroke="#ffc72c" stroke-width="3">
+      <rect x="82" y="210" width="236" height="70" rx="8"/><rect x="438" y="210" width="236" height="70" rx="8"/><rect x="732" y="210" width="180" height="70" rx="8"/>
+    </g>
+    <g fill="#26201c" stroke="#6b5a45" stroke-width="2">
+      <rect x="82" y="318" width="236" height="68" rx="8"/><rect x="438" y="318" width="236" height="68" rx="8"/><rect x="732" y="318" width="180" height="68" rx="8"/>
+    </g>
+    <g font-size="17" font-weight="700">
+      <text x="200" y="134" fill="#fff3da">The shop</text><text x="556" y="134" fill="#fff3da">The shop</text>
+      <text x="200" y="241" fill="#8f1d12">The program, in Cairn</text><text x="556" y="241" fill="#8f1d12">The program, in Cairn</text><text x="822" y="241" fill="#8f1d12">The agent, too</text>
+      <text x="200" y="348" fill="#ffc72c">films.txt</text><text x="556" y="348" fill="#ffc72c">SQLite</text><text x="822" y="348" fill="#ffc72c">Claude</text>
+    </g>
+    <g font-size="13.5">
+      <text x="200" y="157" fill="#bfe3df">WebGL, no library</text><text x="556" y="157" fill="#bfe3df">the same page</text>
+      <text x="200" y="265" fill="#4a3428">68 KB of WebAssembly</text><text x="556" y="265" fill="#4a3428">behind “cairn run”</text><text x="822" y="265" fill="#4a3428">4 tools, read only</text>
+      <text x="200" y="371" fill="#d9c8a9">4,803 films, in one file</text><text x="556" y="371" fill="#d9c8a9">films, and your pile</text><text x="822" y="371" fill="#d9c8a9">on your own key</text>
+    </g>
+    <g font-size="15" fill="#f4e9d3">
+      <text x="200" y="430">It all runs in the tab. Nothing you type leaves it.</text>
+      <text x="682" y="430">Ask in whole sentences. Get whole answers.</text>
+    </g>
+  </g>
+</svg>
