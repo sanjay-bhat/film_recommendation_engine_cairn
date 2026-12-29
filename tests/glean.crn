@@ -29,6 +29,15 @@ test "a surname will do" {
     Assert.Equal((await Heard("Spielberg films from the 80s")).Heard, ["Steven Spielberg", "the 1980s"]);
 }
 
+test "a surname inside the title they want more like is nobody's" {
+    foreach (title in ["Jurassic Park", "The Fisher King", "Lincoln", "Shaft"]) {
+        Assert.Equal((await Heard($"something like {title}")).Heard, [$"like {title}"]);
+    }
+    let park = await Heard("something like Jurassic Park");
+    Assert.True(park.Films.Count == 5 && park.Films.Any(f => f.Title == "Jurassic World"));
+    Assert.Equal((await Heard("something like Jurassic Park by Spielberg")).Heard, ["like Jurassic Park", "Steven Spielberg"]);
+}
+
 test "years, however they are said" {
     foreach ((said, heard) in [
         ("a western from the 60s", "the 1960s"), ("a western from the '60s", "the 1960s"), ("a western from 1969", "1969"),

@@ -96,14 +96,15 @@ Map<string, int> Known(List<Film> films) {
 
 /// Whoever is in the sentence by a surname alone: with a capital, after "by", or before "films".
 /// Of two of one surname, the one with more films here; and with one film alone, nobody, since
-/// "Who directed Fargo?" isn't about James Fargo.
-List<string> Surnamed(Map<string, int> known, string words) {
+/// "Who directed Fargo?" isn't about James Fargo. A word that isn't in `rest` any more was taken
+/// for something else: the Park of "like Jurassic Park" isn't Nick Park.
+List<string> Surnamed(Map<string, int> known, string words, string rest) {
     let said = Spaced(words).Trim().Split(" ");
     let capitals = words.Split(" ").Select(w => w != "" && w[..1] != w[..1].ToLower());
     let idle = Idle();
     var found: List<string> = [];
     foreach ((i, word) in said.Indexed()) {
-        if (word.Length < 4 || idle.Contains(word)) continue;
+        if (word.Length < 4 || idle.Contains(word) || !rest.Contains($" {word} ")) continue;
         let before = if (i > 0) said[i - 1] else "";
         let after = said.Get(i + 1) ?? "";
         let capital = i > 0 && said.Count == capitals.Count && capitals[i];
@@ -179,7 +180,7 @@ public Gleaned Glean(List<Film> films, string words, int n) {
     let known = Known(films);
     let whole = known.Keys.Where(name => rest.Contains(Spaced(name)));
     if (like is None && whole.IsEmpty && Titled(films, words) is Some(i)) return Gleaned([films[i].Title], [], [films[i]]);
-    let people = if (whole.IsEmpty) Surnamed(known, words) else whole;
+    let people = if (whole.IsEmpty) Surnamed(known, words, rest) else whole;
     foreach (name in people) {
         heard.Add(name);
         rest = rest.Replace(Spaced(name), " ").Replace($" {Spaced(name).Trim().Split(" ").Last() ?? ""} ", " ");
@@ -233,7 +234,7 @@ public Gleaned Glean(List<Film> films, string words, int n) {
         foreach (word in said) heard.Add(word);
     }
     let left = (Film f) => fits(f) && (plot.IsEmpty || plot.ContainsKey(f.TmdbId));
-    if (like is Some(i)) return Gleaned(heard, missed, Alike(films, i, n, left));
+    if (like is Some(i)) return Gleaned(heard, missed, LikeIt(films, i, n, left));
     if (heard.IsEmpty) return Gleaned([], missed, []);
 
     var found: List<(Film, double)> = [];

@@ -18,7 +18,7 @@ public Found Look(List<Film> films, Set<int> liked, int? id, string title) {
     return match which {
         Some(i) => Found(
             Some(AsShown(films[i], liked)),
-            Recommend(films, i, true, Idf(films)).Select(p => AsShown(films[p.Index], liked)),
+            LikeIt(films, i, 5, f => true).Select(f => AsShown(f, liked)),
             AllNamed(films, films[i].Title).Where(j => j != i).Select(j => AsShown(films[j], liked))),
         None => Found(None, Nearest(films, title, 5).Select(i => AsShown(films[i], liked)), []),
     };

@@ -17,3 +17,23 @@ test "and only those asked for" {
     Assert.True(older.All(f => f.Year < 1979));
     Assert.Equal([], Alike(films, alien, 10, f => f.Year > 2100));
 }
+
+/// The five that the page gives for a title.
+async List<string> FiveLike(string title) uses Fs.Read {
+    let found = Look(await InFile(), Set<int>(), None, title);
+    return found.Others.Select(f => f.Title);
+}
+
+test "five like it are of its kind, sequels too" {
+    Assert.Equal(await FiveLike("Toy Story"), ["Toy Story 2", "Toy Story 3", "Cars", "Pinocchio", "Monsters, Inc."]);
+    Assert.True((await FiveLike("Inception")).Contains("Memento"));
+    Assert.True(!(await FiveLike("How to Train Your Dragon 2")).Contains("Straight Outta Compton"));
+}
+
+test "a film with too few of its kind is given the nearest others after them" {
+    let films = await InFile();
+    let story = FindByTitle(films, "Toy Story").Unwrap();
+    let few = ["Toy Story 2", "Cars", "Django Unchained", "Alien"];
+    let like = LikeIt(films, story, 5, f => few.Contains(f.Title)).Select(f => f.Title);
+    Assert.Equal(like[..3], ["Toy Story 2", "Cars", "Django Unchained"]);
+}

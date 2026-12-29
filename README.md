@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://github.com/sanjay-bhat/film_recommendation_engine_cairn/actions/workflows/site.yml"><img src="https://github.com/sanjay-bhat/film_recommendation_engine_cairn/actions/workflows/site.yml/badge.svg" alt="Tests and site"></a>
   <a href="https://cairnlang.ing"><img src="https://img.shields.io/badge/written_in-Cairn_0.1.8-ffc72c" alt="Written in Cairn 0.1.8"></a>
-  <img src="https://img.shields.io/badge/the_whole_program-68_KB_of_Wasm-123f46" alt="The whole program: 68 KB of WebAssembly">
+  <img src="https://img.shields.io/badge/the_whole_program-69_KB_of_Wasm-123f46" alt="The whole program: 69 KB of WebAssembly">
   <img src="https://img.shields.io/badge/JavaScript_libraries-0-123f46" alt="JavaScript libraries: 0">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-6b5a45" alt="Licence: MIT"></a>
 </p>
@@ -103,14 +103,18 @@ The shop is at <http://127.0.0.1:8080>, on your machine and nowhere else. The fi
 
 - **Titles ask no model and cost nothing.** `cairn run` still wants the variable set, since the program could ask one: any text will do if you only use titles.
 - **A sentence costs a small part of a cent,** and the slip says what each one did. `cairn.toml` has the price it goes by, and the most the page may ask in all.
-- **`npx cairn run -- Heat "Toy Story"`** answers in the terminal, for people who don't care for shops.
+- **`npx cairn run -- Heat "Toy Story"`** answers in the terminal, for people who don't care for shops. It answers as the Rust version does, [which is a matter of taste](#about-those-recommendations).
 - **`npx cairn run --trace trace.jsonl`** writes a line for each thing the agent did: what it called, how long it took, what it cost. No question and no answer is in it.
 
 ## About those recommendations
 
-Some are lovely. *The Matrix* gets you *Blade Runner* and *Akira*. And if you liked *How to Train Your Dragon 2*, the machine would like you to consider *Straight Outta Compton*.
+They used to be stranger. The shop opened with the Rust version's way of comparing films, copied faithfully, and that way feels that anyone who enjoyed *How to Train Your Dragon 2* is ready for *Straight Outta Compton*. For *Toy Story* it suggested *Django Unchained*. Both do have friends and a rivalry in them.
 
-That is the Rust version's opinion, not a mistake in the copying. [`tests/answers.crn`](tests/answers.crn) holds this one to about 600 of the Rust version's answers, that one included. The agent has a matcher of its own, which goes by what two films share and how rare that is.
+The button has a way of its own now: what the two films share, how rare that is, how well people liked it, and whether they are the same kind of film at all. *Toy Story* gets you *Toy Story 2*, *Toy Story 3*, *Cars*, *Pinocchio* and *Monsters, Inc.*, and nobody is unchained.
+
+The old way still works the terminal. `npx cairn run -- "How to Train Your Dragon 2"` gives the Rust version's five, *Compton* included, and [`tests/answers.crn`](tests/answers.crn) holds it to about 600 of that version's answers. A copy you can check is worth keeping, even of opinions like these.
+
+The clerk had a phase as well. Ask for something like *Jurassic Park* and they brought *The Curse of the Were-Rabbit*, which is by Nick Park. They heard a stranger in 471 of the 4,803 titles: *King Kong* was Regina King, and *Speed 2: Cruise Control* was, fair enough, Tom Cruise. It is none of them now.
 
 The clerk's agent is marked too, on [forty questions](evals/questions.csv), by the database and not by another model: every film an answer names is looked up, and has to be what was asked for. It can't judge what an answer says of a film in passing: that *Toy Story* is a western still gets by.
 
@@ -121,7 +125,7 @@ The clerk's agent is marked too, on [forty questions](evals/questions.csv), by t
 
 | File | What it does |
 |---|---|
-| `src/catalog.crn`, `src/similar.crn`, `src/recommend.crn`, `src/titles.crn` | Films, and how they are compared: the [Rust version](https://github.com/sanjay-bhat/film_recommendation_engine)'s way, and one of its own for the agent (`Alike`) |
+| `src/catalog.crn`, `src/similar.crn`, `src/recommend.crn`, `src/titles.crn` | Films, and how they are compared: the [Rust version](https://github.com/sanjay-bhat/film_recommendation_engine)'s way (`Recommend`), and the shop's own (`Alike` for the agent, and `LikeIt`, which puts films of a kind first) |
 | `src/found.crn`, `src/glean.crn` | What a title comes to, and what can be made of a sentence with no model |
 | `src/search.crn` | Finding films by genre, by person or by what they are about |
 | `src/store.crn`, `db/` | The database |

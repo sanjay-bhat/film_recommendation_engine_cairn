@@ -1,5 +1,6 @@
-// Five films for someone who liked one: the nearest films, ranked by how well they were
-// rated, how many voted, and how close in time they are, with sequels kept out.
+// Five films for someone who liked one. `Recommend` does it as the Rust version does: the
+// nearest films, ranked by how well they were rated, how many voted, and how close in time they
+// are, with sequels kept out. `Alike` and `LikeIt`, below it, are the shop's own way.
 
 /// A film that could be recommended, and how highly.
 public record Pick(string Title, int Year, double Score, int Votes, int Index, double RankScore);
@@ -110,4 +111,20 @@ public List<Film> Alike(List<Film> films, int target, int n, Func<Film, bool> fi
     }
     found.SortBy(x => { let (_, score) = x; return -score; });
     return found[..Math.Min(n, found.Count)].Select(x => { let (f, _) = x; return f; });
+}
+
+/// Up to `n` films for whoever liked the one at `target`: `Alike`'s, with those of its kind first,
+/// which have two of its genres, or half of them where it has fewer than four. *Toy Story* and
+/// *Django Unchained* share friends and a rivalry, and nobody who asks for one is after the other.
+public List<Film> LikeIt(List<Film> films, int target, int n, Func<Film, bool> fits) {
+    let kinds = films[target].Genres.Split("|").Where(g => !g.IsEmpty);
+    let enough = Math.Min(2, (kinds.Count + 1) / 2);
+    let ofItsKind = (Film f) => {
+        let its = f.Genres.Split("|");
+        return kinds.CountWhere(k => its.Contains(k)) >= enough;
+    };
+    var found = Alike(films, target, n, f => fits(f) && ofItsKind(f));
+    if (found.Count == n) return found;
+    foreach (f in Alike(films, target, n - found.Count, f => fits(f) && !ofItsKind(f))) found.Add(f);
+    return found;
 }
