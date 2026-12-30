@@ -125,7 +125,8 @@ public string Excuse(AgentError why, bool begun) {
     return match why {
         AgentError.StepLimit(_) => "It looked and looked, and never settled on an answer. Try asking for something simpler.",
         AgentError.Model(ModelError.Busy(_)) => "The model is busy just now. Try again in a minute.",
-        AgentError.Model(ModelError.Spent(_)) => "This has asked the model as often as it may.",
+        AgentError.Model(ModelError.BudgetExceeded(_)) => "This has asked the model as often as it may.",
+        AgentError.Model(ModelError.TimedOut(_)) => "The model took too long. Try again in a minute.",
         AgentError.Model(ModelError.Refused(_)) => "The model wouldn't answer that.",
         AgentError.Model(ModelError.CutOff(_)) => "The answer was too long, and was cut off.",
         AgentError.Model(ModelError.Rejected(401, _)) => "The model's provider didn't take the key in ANTHROPIC_API_KEY.",
