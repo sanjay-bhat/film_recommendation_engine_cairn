@@ -8,5 +8,5 @@
     "test": "cairn check && cairn test && cairn eval",
     "site": "node site/build.mjs && node site/test.mjs"
   },
-  "devDependencies": { "cairn-lang": "0.2.0" }
+  "devDependencies": { "cairn-lang": "0.2.1" }
 }
